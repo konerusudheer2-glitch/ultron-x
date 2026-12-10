@@ -1,9 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090d">
+<meta name="description" content="ULTRON X Personal AI System">
+<link rel="manifest" href="./manifest.json">
 <title>ULTRON X</title>
 
 <style>
@@ -18,20 +20,22 @@
 
 * { box-sizing:border-box; }
 
-body {
+html, body {
   margin:0;
+  min-width:900px;
+  min-height:100%;
   background:var(--dark);
   color:var(--white);
   font-family:Arial,sans-serif;
-  min-width:900px;
 }
 
 .dashboard {
+  width:100%;
   min-width:900px;
+  min-height:100vh;
   padding:18px;
   background:
     radial-gradient(circle at center,#281016 0%,#0b0c11 45%,#050609 100%);
-  min-height:100vh;
 }
 
 header {
@@ -108,9 +112,7 @@ button {
   margin:5px 3px;
 }
 
-button:active {
-  background:#641522;
-}
+button:active { background:#641522; }
 
 button:hover {
   box-shadow:0 0 12px #ff263f80;
@@ -181,6 +183,7 @@ button:hover {
   width:0%;
   background:var(--red);
   box-shadow:0 0 8px var(--red);
+  transition:width .5s;
 }
 
 .log {
@@ -217,6 +220,12 @@ button:hover {
   font-size:11px;
 }
 
+.connection {
+  color:#ff6578;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
 @media(max-width:950px) {
   .dashboard { min-width:900px; }
 }
@@ -231,7 +240,10 @@ button:hover {
     <div class="logo">ULTRON X</div>
     <div class="status">PERSONAL AI SYSTEM / ONLINE</div>
   </div>
-  <div class="status" id="clock">SYSTEM STARTING...</div>
+  <div>
+    <div class="status" id="clock">SYSTEM STARTING...</div>
+    <div class="connection" id="appConnection">CHECKING CONNECTION...</div>
+  </div>
 </header>
 
 <div class="main">
@@ -275,12 +287,14 @@ button:hover {
 <!-- CENTER COLUMN -->
 <div class="panel center">
   <div class="heading">ULTRON CORE</div>
+
   <div class="reactor">
     <div class="ring one"></div>
     <div class="ring two"></div>
     <div class="ring three"></div>
     <div class="core"></div>
   </div>
+
   <div class="scan" id="scanText">SYSTEM READY</div>
   <p class="info">ARTIFICIAL INTELLIGENCE INTERFACE</p>
   <button onclick="scanDevice()">SCAN DEVICE</button>
@@ -341,6 +355,7 @@ button:hover {
 </div>
 
 <script>
+// LOG SYSTEM
 function addLog(message) {
   const log = document.getElementById("log");
   const time = new Date().toLocaleTimeString();
@@ -348,6 +363,7 @@ function addLog(message) {
   log.scrollTop = log.scrollHeight;
 }
 
+// CLOCK
 function updateClock() {
   document.getElementById("clock").textContent =
     new Date().toLocaleString();
@@ -369,10 +385,9 @@ function getDeviceInfo() {
     navigator.userAgentData?.brands?.map(x => x.brand).join(", ")
     || "Browser information limited";
 
+  const androidMatch = ua.match(/Android ([0-9.]+)/i);
   document.getElementById("android").textContent =
-    /Android ([0-9.]+)/i.test(ua)
-    ? ua.match(/Android ([0-9.]+)/i)[1]
-    : "Not exposed";
+    androidMatch ? androidMatch[1] : "Not exposed";
 
   document.getElementById("screen").textContent =
     screen.width + " x " + screen.height;
@@ -391,8 +406,7 @@ function getDeviceInfo() {
 // BATTERY INFORMATION
 async function getBatteryInfo() {
   if (!navigator.getBattery) {
-    document.getElementById("battery").textContent =
-      "Browser does not support battery access";
+    document.getElementById("battery").textContent = "Not supported";
     return;
   }
 
@@ -435,8 +449,7 @@ async function getStorageInfo() {
       quota ? (quota / 1024 / 1024).toFixed(1) + " MB quota" : "Unknown";
 
     const percent = quota ? Math.min(100,used / quota * 100) : 0;
-    document.getElementById("storageBar").style.width =
-      percent + "%";
+    document.getElementById("storageBar").style.width = percent + "%";
   } catch(e) {
     document.getElementById("storage").textContent = "Unavailable";
   }
@@ -444,8 +457,13 @@ async function getStorageInfo() {
 
 // NETWORK INFORMATION
 function getNetworkInfo() {
+  const online = navigator.onLine;
+
   document.getElementById("internet").textContent =
-    navigator.onLine ? "CONNECTED" : "OFFLINE";
+    online ? "CONNECTED" : "OFFLINE";
+
+  document.getElementById("appConnection").textContent =
+    online ? "ONLINE MODE" : "OFFLINE MODE";
 
   const net = navigator.connection ||
               navigator.mozConnection ||
@@ -458,10 +476,17 @@ function getNetworkInfo() {
     net?.type || "Not exposed";
 }
 
-window.addEventListener("online",getNetworkInfo);
-window.addEventListener("offline",getNetworkInfo);
+window.addEventListener("online",() => {
+  getNetworkInfo();
+  addLog("INTERNET CONNECTION RESTORED");
+});
 
-// SCAN
+window.addEventListener("offline",() => {
+  getNetworkInfo();
+  addLog("OFFLINE MODE ACTIVATED");
+});
+
+// DEVICE SCAN
 async function scanDevice() {
   document.getElementById("scanText").textContent = "SCANNING...";
   addLog("DEVICE SCAN STARTED");
@@ -475,14 +500,16 @@ async function scanDevice() {
   addLog("DEVICE SCAN COMPLETED");
 }
 
+// DIAGNOSTICS
 function diagnostics() {
   getDeviceInfo();
   getNetworkInfo();
   getStorageInfo();
+  getBatteryInfo();
   addLog("DIAGNOSTICS COMPLETED");
 }
 
-// VOICE
+// VOICE ASSISTANT
 function voice() {
   if (!("speechSynthesis" in window)) {
     addLog("VOICE NOT SUPPORTED");
@@ -490,9 +517,11 @@ function voice() {
   }
 
   speechSynthesis.cancel();
+
   const message = new SpeechSynthesisUtterance(
     "Ultron X system online. All available browser diagnostics completed."
   );
+
   speechSynthesis.speak(message);
   addLog("VOICE ASSISTANT ACTIVATED");
 }
@@ -508,8 +537,20 @@ function connectInstagram() {
     "Official API setup required";
 
   addLog("INSTAGRAM CONNECTION REQUIRES META AUTHORIZATION");
-  window.open("https://developers.facebook.com/docs/instagram-platform/",
-              "_blank");
+
+  window.open(
+    "https://developers.facebook.com/docs/instagram-platform/",
+    "_blank"
+  );
+}
+
+// OFFLINE / ONLINE SERVICE WORKER
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load",() => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => addLog("OFFLINE SERVICE READY"))
+      .catch(() => addLog("OFFLINE SERVICE REGISTRATION FAILED"));
+  });
 }
 
 // STARTUP
@@ -522,3 +563,4 @@ addLog("ULTRON X SYSTEM ONLINE");
 
 </body>
 </html>
+

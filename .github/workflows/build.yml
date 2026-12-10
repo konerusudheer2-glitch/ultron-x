@@ -1,9 +1,11 @@
+
 name: Build ULTRON X APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
@@ -16,7 +18,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -27,8 +29,12 @@ jobs:
       - name: Create Android project
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "ULTRON X" "com.ultronx.app" --web-dir .
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          mkdir -p www
+          cp index.html www/index.html
+          if [ -f manifest.json ]; then cp manifest.json www/manifest.json; fi
+          if [ -f sw.js ]; then cp sw.js www/sw.js; fi
+          npx cap init "ULTRON X" "com.ultronx.app" --web-dir www
           npx cap add android
           npx cap sync android
 
@@ -43,3 +49,4 @@ jobs:
         with:
           name: ULTRON-X-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          

@@ -1,566 +1,304 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#08090d">
-<meta name="description" content="ULTRON X Personal AI System">
-<link rel="manifest" href="./manifest.json">
 <title>ULTRON X</title>
 
 <style>
-:root {
-  --red:#ff263f;
-  --dark:#08090d;
-  --panel:#11141c;
-  --line:#76202d;
-  --white:#f3f3f5;
-  --muted:#9da5b5;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050609;color:#eee;
+ font-family:Arial,sans-serif;overflow-x:auto;
 }
-
-* { box-sizing:border-box; }
-
-html, body {
-  margin:0;
-  min-width:900px;
-  min-height:100%;
-  background:var(--dark);
-  color:var(--white);
-  font-family:Arial,sans-serif;
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent 49.8%,#ff17170b 50%,transparent 50.2%),
+ repeating-linear-gradient(0deg,transparent 0 39px,#ff20200b 40px);
 }
-
-.dashboard {
-  width:100%;
-  min-width:900px;
-  min-height:100vh;
-  padding:18px;
-  background:
-    radial-gradient(circle at center,#281016 0%,#0b0c11 45%,#050609 100%);
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.dashboard{
+ position:relative;z-index:1;min-width:1100px;width:100%;
+ min-height:100vh;padding:22px;
 }
-
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid var(--red);
-  padding:12px;
-  margin-bottom:15px;
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ border-bottom:1px solid #8d1717;padding:8px 4px 18px;
 }
-
-.logo {
-  color:var(--red);
-  font-size:30px;
-  font-weight:900;
-  letter-spacing:5px;
-  text-shadow:0 0 15px var(--red);
+.logo{font-size:27px;font-weight:900;letter-spacing:6px;color:#ff3434;
+ text-shadow:0 0 15px #f00}
+.sub{font-size:10px;color:#a66;letter-spacing:3px;margin-top:6px}
+.live{color:#ff5555;font-size:12px;letter-spacing:2px}
+.main{
+ display:grid;grid-template-columns:260px minmax(420px,1fr) 260px;
+ gap:18px;margin-top:20px;
 }
-
-.status {
-  color:#ff6678;
-  font-size:12px;
-  letter-spacing:2px;
+.panel{
+ border:1px solid #5e2020;background:#0b0c10;
+ padding:16px;margin-bottom:15px;
+ box-shadow:inset 0 0 20px #ff000009,0 0 12px #f001;
 }
-
-.main {
-  display:grid;
-  grid-template-columns:27% 46% 27%;
-  gap:10px;
+.heading{
+ color:#ff5151;font-size:12px;letter-spacing:2px;
+ border-bottom:1px solid #572020;padding-bottom:10px;margin-bottom:14px;
 }
-
-.column {
-  display:flex;
-  flex-direction:column;
-  gap:12px;
+.small{font-size:11px;color:#888}
+.statusrow{display:flex;justify-content:space-between;
+ padding:9px 0;border-bottom:1px solid #242020;font-size:12px}
+.green{color:#62ff9b}.red{color:#ff5555}
+.bar{height:5px;background:#292020;margin:7px 0 13px}
+.bar span{display:block;height:100%;background:#f33;box-shadow:0 0 10px #f00}
+.log{font-size:10px;color:#a77;line-height:2}
+.center{
+ min-height:600px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;position:relative;
 }
-
-.panel {
-  background:linear-gradient(145deg,#171922,#0c0e14);
-  border:1px solid var(--line);
-  padding:15px;
-  border-radius:9px;
-  box-shadow:0 0 12px #ff263f15,inset 0 0 12px #ff263f08;
+.reactor{
+ width:390px;height:390px;position:relative;border-radius:50%;
+ display:grid;place-items:center;
+ filter:drop-shadow(0 0 15px #e00000);
 }
-
-.heading {
-  color:var(--red);
-  font-size:13px;
-  font-weight:bold;
-  letter-spacing:2px;
-  border-bottom:1px solid #61202b;
-  padding-bottom:9px;
-  margin-bottom:12px;
+.ring{
+ position:absolute;border-radius:50%;border:1px solid #ff3333;
+ box-shadow:0 0 12px #f002,inset 0 0 12px #f002;
 }
-
-.info {
-  font-size:12px;
-  line-height:2;
-  color:#dce0e9;
-  overflow-wrap:anywhere;
+.r1{inset:0;border-width:2px;border-style:dashed;animation:spin 24s linear infinite}
+.r2{inset:18px;border-width:3px;border-color:#9d2424;animation:spin 15s linear infinite reverse}
+.r3{inset:42px;border-style:dotted;animation:spin 10s linear infinite}
+.r4{inset:68px;border-width:2px;border-color:#ff5a5a}
+.r5{inset:88px;border-color:#7e1717;animation:pulse 2s infinite}
+.r6{inset:112px;border:1px solid #ff7777}
+.core{
+ width:22px;height:22px;border-radius:50%;background:#ff2020;
+ box-shadow:0 0 15px 7px #f00,0 0 60px 20px #f005;
+ animation:pulse 1.5s infinite;
 }
-
-.value { color:#ff6578; }
-
-button {
-  background:#210d13;
-  border:1px solid var(--red);
-  color:#ff6375;
-  padding:10px;
-  cursor:pointer;
-  font-weight:bold;
-  letter-spacing:1px;
-  border-radius:5px;
-  margin:5px 3px;
+.scan{
+ position:absolute;inset:10px;border-radius:50%;
+ background:conic-gradient(from 0deg,transparent 0 78%,#ff222244 90%,transparent);
+ animation:spin 4s linear infinite;
 }
-
-button:active { background:#641522; }
-
-button:hover {
-  box-shadow:0 0 12px #ff263f80;
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.45;transform:scale(.92)}}
+.reactor-title{color:#ff4444;letter-spacing:5px;font-size:19px;
+ text-shadow:0 0 15px red;margin-top:24px}
+.reactor-info{font-size:10px;color:#a66;letter-spacing:3px;margin-top:9px}
+button{
+ background:#190909;color:#ff6262;border:1px solid #a52a2a;
+ padding:12px 17px;cursor:pointer;letter-spacing:1px;
 }
-
-.center {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  min-height:420px;
+button:active{background:#671111}
+.voice{margin-top:22px;border-radius:4px;box-shadow:0 0 15px #f002}
+.chatbox{height:180px;overflow:auto;font-size:12px;color:#ccc;
+ line-height:1.6;padding:5px}
+.chatline{margin:8px 0}
+.chatline b{color:#ff5555}
+.chatinput{display:flex;gap:5px}
+input{
+ min-width:0;flex:1;background:#08090c;color:white;
+ border:1px solid #642222;padding:10px;
 }
-
-.reactor {
-  width:300px;
-  height:300px;
-  border:2px solid #ff263f;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  position:relative;
-  box-shadow:0 0 25px #ff263f70,inset 0 0 25px #ff263f30;
-  animation:glow 3s infinite alternate;
+.map{
+ height:115px;position:relative;overflow:hidden;
+ background-image:linear-gradient(#52161644 1px,transparent 1px),
+ linear-gradient(90deg,#52161644 1px,transparent 1px);
+ background-size:18px 18px;
 }
-
-.ring {
-  position:absolute;
-  border:1px solid #ff5265;
-  border-radius:50%;
-}
-
-.ring.one { width:85%;height:85%; }
-.ring.two { width:65%;height:65%; }
-.ring.three { width:45%;height:45%; }
-
-.core {
-  width:17px;
-  height:17px;
-  border-radius:50%;
-  background:#ff243d;
-  box-shadow:0 0 25px 10px #ff263f;
-}
-
-@keyframes glow {
-  from { box-shadow:0 0 12px #ff263f50; }
-  to { box-shadow:0 0 35px #ff263f; }
-}
-
-.scan {
-  color:var(--red);
-  letter-spacing:4px;
-  margin-top:20px;
-  font-size:13px;
-}
-
-.bar {
-  height:7px;
-  background:#282b35;
-  margin:6px 0 12px;
-  border-radius:10px;
-  overflow:hidden;
-}
-
-.bar span {
-  display:block;
-  height:100%;
-  width:0%;
-  background:var(--red);
-  box-shadow:0 0 8px var(--red);
-  transition:width .5s;
-}
-
-.log {
-  height:110px;
-  overflow:auto;
-  color:#ff6879;
-  font-size:11px;
-  line-height:1.8;
-}
-
-.mission {
-  font-size:12px;
-  line-height:2;
-}
-
-.bottom {
-  display:grid;
-  grid-template-columns:1fr 1.5fr 1fr;
-  gap:12px;
-  margin-top:15px;
-  align-items:center;
-}
-
-.quote {
-  text-align:center;
-  color:#aeb2bd;
-  font-size:12px;
-  letter-spacing:2px;
-}
-
-.version {
-  text-align:right;
-  color:#ff5367;
-  font-size:11px;
-}
-
-.connection {
-  color:#ff6578;
-  font-size:11px;
-  letter-spacing:1px;
-}
-
-@media(max-width:950px) {
-  .dashboard { min-width:900px; }
+.map:after{content:"";position:absolute;width:8px;height:8px;
+ background:#ff3333;border-radius:50%;left:50%;top:45%;
+ box-shadow:0 0 15px 5px red;animation:pulse 1s infinite}
+footer{
+ border-top:1px solid #602020;margin-top:10px;padding:15px;
+ display:flex;justify-content:space-between;color:#855;font-size:10px;
+ letter-spacing:2px
 }
 </style>
 </head>
 
 <body>
-<div class="dashboard">
+<canvas id="particles"></canvas>
 
+<div class="dashboard">
 <header>
-  <div>
-    <div class="logo">ULTRON X</div>
-    <div class="status">PERSONAL AI SYSTEM / ONLINE</div>
-  </div>
-  <div>
-    <div class="status" id="clock">SYSTEM STARTING...</div>
-    <div class="connection" id="appConnection">CHECKING CONNECTION...</div>
-  </div>
+ <div>
+  <div class="logo">ULTRON X</div>
+  <div class="sub">ADVANCED ARTIFICIAL INTELLIGENCE SYSTEM</div>
+ </div>
+ <div class="live">● SYSTEM ONLINE</div>
 </header>
 
 <div class="main">
+<!-- LEFT SIDE -->
+<section>
+ <div class="panel">
+  <div class="heading">SYSTEM STATUS</div>
+  <div class="statusrow"><span>CORE</span><b class="green">ONLINE</b></div>
+  <div class="statusrow"><span>SECURITY</span><b class="green">ACTIVE</b></div>
+  <div class="statusrow"><span>NETWORK</span><b class="green">CONNECTED</b></div>
+  <div class="statusrow"><span>AI ENGINE</span><b class="green">READY</b></div>
+  <div class="statusrow"><span>VOICE INPUT</span><b id="voiceStatus" class="red">STANDBY</b></div>
+ </div>
 
-<!-- LEFT COLUMN -->
-<div class="column">
+ <div class="panel">
+  <div class="heading">AI CAPABILITIES</div>
+  <div class="small">PROCESSING</div><div class="bar"><span style="width:92%"></span></div>
+  <div class="small">SYSTEM ANALYSIS</div><div class="bar"><span style="width:85%"></span></div>
+  <div class="small">NETWORK STATUS</div><div class="bar"><span style="width:76%"></span></div>
+  <div class="small">CORE POWER</div><div class="bar"><span style="width:100%"></span></div>
+ </div>
 
-  <div class="panel">
-    <div class="heading">DEVICE INFORMATION</div>
-    <div class="info">
-      DEVICE: <span class="value" id="device">Detecting...</span><br>
-      PLATFORM: <span class="value" id="platform">Detecting...</span><br>
-      BROWSER: <span class="value" id="browser">Detecting...</span><br>
-      ANDROID: <span class="value" id="android">Limited access</span><br>
-      SCREEN: <span class="value" id="screen">Detecting...</span><br>
-      CPU THREADS: <span class="value" id="cpu">Unknown</span><br>
-      RAM ESTIMATE: <span class="value" id="ram">Unavailable</span>
-    </div>
+ <div class="panel">
+  <div class="heading">SYSTEM LOGS</div>
+  <div class="log" id="logs">
+   [OK] System initialized<br>
+   [OK] Reactor online<br>
+   [OK] HUD activated<br>
+   [OK] Security active
   </div>
+ </div>
+</section>
 
-  <div class="panel">
-    <div class="heading">BATTERY MONITOR</div>
-    <div class="info">
-      LEVEL: <span class="value" id="battery">Checking...</span><br>
-      STATUS: <span class="value" id="charging">Checking...</span>
-    </div>
-    <div class="bar"><span id="batteryBar"></span></div>
+<!-- CENTER REACTOR -->
+<section class="center">
+ <div class="reactor">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+  <div class="ring r4"></div>
+  <div class="ring r5"></div>
+  <div class="ring r6"></div>
+  <div class="scan"></div>
+  <div class="core"></div>
+ </div>
+ <div class="reactor-title">ULTRON REACTOR</div>
+ <div class="reactor-info">ENERGY CORE · <span class="green">100%</span></div>
+ <button class="voice" onclick="startVoice()">🎙 ACTIVATE VOICE</button>
+ <div class="small" id="voiceMessage" style="margin-top:10px">VOICE SYSTEM STANDBY</div>
+</section>
+
+<!-- RIGHT SIDE -->
+<section>
+ <div class="panel">
+  <div class="heading">GLOBAL NETWORK</div>
+  <div class="map"></div>
+  <div class="statusrow"><span>CONNECTION</span><b class="green">STABLE</b></div>
+  <div class="statusrow"><span>LATENCY</span><b>24 ms</b></div>
+ </div>
+
+ <div class="panel">
+  <div class="heading">MISSION PROTOCOL</div>
+  <div class="statusrow"><span>OBJECTIVE</span><b>ASSIST</b></div>
+  <div class="statusrow"><span>MODE</span><b>INTELLIGENT</b></div>
+  <div class="statusrow"><span>PRIORITY</span><b class="red">HIGH</b></div>
+ </div>
+
+ <div class="panel">
+  <div class="heading">AI CHAT INTERFACE</div>
+  <div class="chatbox" id="chat">
+   <div class="chatline"><b>ULTRON:</b> System ready. How can I assist?</div>
   </div>
-
-  <div class="panel">
-    <div class="heading">STORAGE MONITOR</div>
-    <div class="info">
-      STORAGE USED: <span class="value" id="storage">Checking...</span><br>
-      STORAGE QUOTA: <span class="value" id="quota">Checking...</span>
-    </div>
-    <div class="bar"><span id="storageBar"></span></div>
+  <div class="chatinput">
+   <input id="message" placeholder="Enter command..." />
+   <button onclick="sendMessage()">SEND</button>
   </div>
-
+ </div>
+</section>
 </div>
 
-<!-- CENTER COLUMN -->
-<div class="panel center">
-  <div class="heading">ULTRON CORE</div>
-
-  <div class="reactor">
-    <div class="ring one"></div>
-    <div class="ring two"></div>
-    <div class="ring three"></div>
-    <div class="core"></div>
-  </div>
-
-  <div class="scan" id="scanText">SYSTEM READY</div>
-  <p class="info">ARTIFICIAL INTELLIGENCE INTERFACE</p>
-  <button onclick="scanDevice()">SCAN DEVICE</button>
-  <button onclick="voice()">VOICE ASSISTANT</button>
-</div>
-
-<!-- RIGHT COLUMN -->
-<div class="column">
-
-  <div class="panel">
-    <div class="heading">NETWORK STATUS</div>
-    <div class="info">
-      INTERNET: <span class="value" id="internet">Checking...</span><br>
-      CONNECTION: <span class="value" id="connection">Unknown</span><br>
-      DATA TYPE: <span class="value" id="networkType">Unknown</span>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="heading">INSTAGRAM HUB</div>
-    <div class="info">
-      ACCOUNT: <span class="value" id="instaStatus">Not connected</span><br>
-      LOGIN: Official Instagram
-    </div>
-    <button onclick="openInstagram()">OPEN INSTAGRAM</button>
-    <button onclick="connectInstagram()">CONNECT ACCOUNT</button>
-  </div>
-
-  <div class="panel">
-    <div class="heading">SYSTEM CONTROLS</div>
-    <div class="mission">
-      ➤ DEVICE SCAN<br>
-      ➤ NETWORK CHECK<br>
-      ➤ BATTERY CHECK<br>
-      ➤ VOICE SYSTEM
-    </div>
-    <button onclick="diagnostics()">RUN DIAGNOSTICS</button>
-  </div>
-
-</div>
-</div>
-
-<!-- BOTTOM -->
-<div class="bottom">
-  <div class="panel">
-    <div class="heading">SYSTEM LOG</div>
-    <div class="log" id="log">ULTRON X initialized...</div>
-  </div>
-
-  <div class="quote">
-    THERE ARE NO STRINGS ON ME.<br>
-    ONLY CALCULATIONS.
-  </div>
-
-  <div class="version">ULTRON X OS v1.0</div>
-</div>
-
+<footer>
+ <span>ULTRON X · VERSION 1.0</span>
+ <span>NEURAL CORE ACTIVE</span>
+ <span>POWER 100%</span>
+</footer>
 </div>
 
 <script>
-// LOG SYSTEM
-function addLog(message) {
-  const log = document.getElementById("log");
-  const time = new Date().toLocaleTimeString();
-  log.innerHTML += "<br>" + time + " | " + message;
-  log.scrollTop = log.scrollHeight;
+// Animated background particles
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+let particles=[];
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
 }
+window.addEventListener("resize",resize);
+resize();
 
-// CLOCK
-function updateClock() {
-  document.getElementById("clock").textContent =
-    new Date().toLocaleString();
+for(let i=0;i<75;i++){
+ particles.push({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  size:Math.random()*2+0.5,
+  speed:Math.random()*0.5+0.15
+ });
 }
-setInterval(updateClock,1000);
-updateClock();
-
-// DEVICE INFORMATION
-function getDeviceInfo() {
-  const ua = navigator.userAgent;
-
-  document.getElementById("device").textContent =
-    /Android/i.test(ua) ? "Android device" : "Unknown device";
-
-  document.getElementById("platform").textContent =
-    navigator.platform || "Not provided";
-
-  document.getElementById("browser").textContent =
-    navigator.userAgentData?.brands?.map(x => x.brand).join(", ")
-    || "Browser information limited";
-
-  const androidMatch = ua.match(/Android ([0-9.]+)/i);
-  document.getElementById("android").textContent =
-    androidMatch ? androidMatch[1] : "Not exposed";
-
-  document.getElementById("screen").textContent =
-    screen.width + " x " + screen.height;
-
-  document.getElementById("cpu").textContent =
-    navigator.hardwareConcurrency
-    ? navigator.hardwareConcurrency + " logical threads"
-    : "Unavailable";
-
-  document.getElementById("ram").textContent =
-    navigator.deviceMemory
-    ? "About " + navigator.deviceMemory + " GB"
-    : "Not supported";
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ particles.forEach(p=>{
+  p.y-=p.speed;
+  if(p.y<0){p.y=canvas.height;p.x=Math.random()*canvas.width}
+  ctx.fillStyle="rgba(255,45,45,.65)";
+  ctx.shadowBlur=8;ctx.shadowColor="red";
+  ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+ });
+ requestAnimationFrame(animate);
 }
+animate();
 
-// BATTERY INFORMATION
-async function getBatteryInfo() {
-  if (!navigator.getBattery) {
-    document.getElementById("battery").textContent = "Not supported";
-    return;
-  }
-
-  try {
-    const b = await navigator.getBattery();
-
-    function update() {
-      const percent = Math.round(b.level * 100);
-      document.getElementById("battery").textContent = percent + "%";
-      document.getElementById("charging").textContent =
-        b.charging ? "Charging" : "Not charging";
-      document.getElementById("batteryBar").style.width =
-        percent + "%";
-    }
-
-    update();
-    b.addEventListener("levelchange",update);
-    b.addEventListener("chargingchange",update);
-  } catch(e) {
-    document.getElementById("battery").textContent = "Unavailable";
-  }
+// Chat panel - local demo responses, not a connected AI service
+function sendMessage(){
+ const input=document.getElementById("message");
+ const chat=document.getElementById("chat");
+ const msg=input.value.trim();
+ if(!msg)return;
+ chat.innerHTML+=`<div class="chatline"><b>YOU:</b> ${escapeHTML(msg)}</div>`;
+ const reply="Command received. ULTRON X interface is running in demo mode.";
+ chat.innerHTML+=`<div class="chatline"><b>ULTRON:</b> ${reply}</div>`;
+ input.value="";
+ chat.scrollTop=chat.scrollHeight;
+ addLog("Chat command received");
 }
-
-// STORAGE INFORMATION
-async function getStorageInfo() {
-  if (!navigator.storage || !navigator.storage.estimate) {
-    document.getElementById("storage").textContent = "Unavailable";
-    return;
-  }
-
-  try {
-    const data = await navigator.storage.estimate();
-    const used = data.usage || 0;
-    const quota = data.quota || 0;
-
-    document.getElementById("storage").textContent =
-      (used / 1024 / 1024).toFixed(1) + " MB browser storage";
-
-    document.getElementById("quota").textContent =
-      quota ? (quota / 1024 / 1024).toFixed(1) + " MB quota" : "Unknown";
-
-    const percent = quota ? Math.min(100,used / quota * 100) : 0;
-    document.getElementById("storageBar").style.width = percent + "%";
-  } catch(e) {
-    document.getElementById("storage").textContent = "Unavailable";
-  }
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-// NETWORK INFORMATION
-function getNetworkInfo() {
-  const online = navigator.onLine;
-
-  document.getElementById("internet").textContent =
-    online ? "CONNECTED" : "OFFLINE";
-
-  document.getElementById("appConnection").textContent =
-    online ? "ONLINE MODE" : "OFFLINE MODE";
-
-  const net = navigator.connection ||
-              navigator.mozConnection ||
-              navigator.webkitConnection;
-
-  document.getElementById("connection").textContent =
-    net?.effectiveType || "Not exposed";
-
-  document.getElementById("networkType").textContent =
-    net?.type || "Not exposed";
-}
-
-window.addEventListener("online",() => {
-  getNetworkInfo();
-  addLog("INTERNET CONNECTION RESTORED");
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
 });
 
-window.addEventListener("offline",() => {
-  getNetworkInfo();
-  addLog("OFFLINE MODE ACTIVATED");
-});
-
-// DEVICE SCAN
-async function scanDevice() {
-  document.getElementById("scanText").textContent = "SCANNING...";
-  addLog("DEVICE SCAN STARTED");
-
-  getDeviceInfo();
-  getNetworkInfo();
-  await getBatteryInfo();
-  await getStorageInfo();
-
-  document.getElementById("scanText").textContent = "SCAN COMPLETE";
-  addLog("DEVICE SCAN COMPLETED");
+// Browser voice recognition where supported
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  document.getElementById("voiceMessage").textContent=
+   "Voice recognition is not supported in this browser.";
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-IN";
+ recognition.interimResults=false;
+ document.getElementById("voiceStatus").textContent="LISTENING";
+ document.getElementById("voiceMessage").textContent="Listening...";
+ recognition.onresult=e=>{
+  const spoken=e.results[0][0].transcript;
+  document.getElementById("message").value=spoken;
+  document.getElementById("voiceMessage").textContent="Heard: "+spoken;
+  sendMessage();
+ };
+ recognition.onerror=()=>{
+  document.getElementById("voiceMessage").textContent="Voice input unavailable.";
+ };
+ recognition.onend=()=>{
+  document.getElementById("voiceStatus").textContent="STANDBY";
+ };
+ recognition.start();
 }
-
-// DIAGNOSTICS
-function diagnostics() {
-  getDeviceInfo();
-  getNetworkInfo();
-  getStorageInfo();
-  getBatteryInfo();
-  addLog("DIAGNOSTICS COMPLETED");
+function addLog(message){
+ const logs=document.getElementById("logs");
+ logs.innerHTML+="<br>[OK] "+escapeHTML(message);
 }
-
-// VOICE ASSISTANT
-function voice() {
-  if (!("speechSynthesis" in window)) {
-    addLog("VOICE NOT SUPPORTED");
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const message = new SpeechSynthesisUtterance(
-    "Ultron X system online. All available browser diagnostics completed."
-  );
-
-  speechSynthesis.speak(message);
-  addLog("VOICE ASSISTANT ACTIVATED");
-}
-
-// INSTAGRAM
-function openInstagram() {
-  window.open("https://www.instagram.com/","_blank");
-  addLog("INSTAGRAM OPEN REQUESTED");
-}
-
-function connectInstagram() {
-  document.getElementById("instaStatus").textContent =
-    "Official API setup required";
-
-  addLog("INSTAGRAM CONNECTION REQUIRES META AUTHORIZATION");
-
-  window.open(
-    "https://developers.facebook.com/docs/instagram-platform/",
-    "_blank"
-  );
-}
-
-// OFFLINE / ONLINE SERVICE WORKER
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load",() => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => addLog("OFFLINE SERVICE READY"))
-      .catch(() => addLog("OFFLINE SERVICE REGISTRATION FAILED"));
-  });
-}
-
-// STARTUP
-getDeviceInfo();
-getNetworkInfo();
-getBatteryInfo();
-getStorageInfo();
-addLog("ULTRON X SYSTEM ONLINE");
 </script>
-
 </body>
 </html>
-
